@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 
 const ThemeContext = createContext();
+const STORAGE_KEY = "theme";
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
@@ -10,32 +11,39 @@ export const useTheme = () => {
   return context;
 };
 
+// Saved choice first, then the OS preference, then dark.
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "dark" || saved === "light") return saved === "dark";
+  } catch {
+    // Storage can be unavailable (private mode, blocked cookies).
+  }
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return !window.matchMedia("(prefers-color-scheme: light)").matches;
+  }
+  return true;
+};
+
 export const ThemeProvider = ({ children }) => {
-  const [isDarkMode, setIsDarkMode] = useState(true); // Default is dark mode
+  const [isDarkMode, setIsDarkMode] = useState(getInitialTheme);
 
   useEffect(() => {
-    // Check if user has a saved preference
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      setIsDarkMode(savedTheme === "dark");
-    }
-  }, []);
-
-  useEffect(() => {
-    // Apply theme to document
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark-mode");
-      document.documentElement.classList.remove("light-mode");
-    } else {
-      document.documentElement.classList.add("light-mode");
-      document.documentElement.classList.remove("dark-mode");
-    }
-    // Save preference
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
+    const root = document.documentElement;
+    root.classList.toggle("dark-mode", isDarkMode);
+    root.classList.toggle("light-mode", !isDarkMode);
   }, [isDarkMode]);
 
   const toggleTheme = () => {
-    setIsDarkMode((prev) => !prev);
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
+      } catch {
+        // Ignore: the theme still applies for this visit.
+      }
+      return next;
+    });
   };
 
   return (

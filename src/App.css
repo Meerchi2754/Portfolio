@@ -1,33 +1,7 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  /* Hide scrollbar for all browsers */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-/* Hide scrollbar for Chrome, Safari and Opera */
-html::-webkit-scrollbar {
-  display: none;
-}
+/* Base reset, fonts and focus styles live in index.css. */
 
 body {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
-  /* Hide scrollbar for all browsers */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-/* Hide scrollbar for Chrome, Safari and Opera */
-body::-webkit-scrollbar {
-  display: none;
 }
 
 main {
@@ -35,23 +9,22 @@ main {
 }
 
 section {
-  min-height: 100vh;
   width: 100%;
   position: relative;
   transition: background 0.3s ease;
 }
 
+/* Only the hero fills the screen; the rest size to their content. */
 section#home {
   min-height: 100vh;
 }
 
+/* Section order: home → projects → skills → about → contact.
+   Each gradient starts where the previous one ends, so there are no seams. */
+
 /* Light Mode Styles */
 .light-mode section#home {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.light-mode section#about {
-  background: linear-gradient(to bottom, #f8f9fa, #ffffff);
 }
 
 .light-mode section#projects {
@@ -60,6 +33,10 @@ section#home {
 
 .light-mode section#skills {
   background: linear-gradient(to bottom, #f0f4f8, #e8eef3);
+}
+
+.light-mode section#about {
+  background: linear-gradient(to bottom, #e8eef3, #f8f9fa);
 }
 
 .light-mode section#contact {
@@ -76,23 +53,18 @@ section#home {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
 }
 
-.dark-mode section#about {
-  background: linear-gradient(to bottom, #1e293b, #0f172a);
-}
-
 .dark-mode section#projects {
-  background: linear-gradient(to bottom, #0f172a, #1e293b);
+  background: linear-gradient(to bottom, #0f172a, #131c31);
 }
 
 .dark-mode section#skills {
-  background: linear-gradient(to bottom, #1e293b, #0f172a);
+  background: linear-gradient(to bottom, #131c31, #0f172a);
+}
+
+.dark-mode section#about {
+  background: linear-gradient(to bottom, #0f172a, #131c31);
 }
 
 .dark-mode section#contact {
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-}
-
-/* Smooth transitions */
-* {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  background: #131c31;
 }

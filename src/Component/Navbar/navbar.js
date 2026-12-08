@@ -1,56 +1,103 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./navbar.css";
 import { MdDarkMode, MdLightMode, MdMenu, MdClose } from "react-icons/md";
 import { useTheme } from "../../context/ThemeContext";
+import { RESUME_URL, RESUME_FILENAME } from "../../siteConfig";
 
+const navLinks = [
+  { label: "Work", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "About", href: "#about" },
+  { label: "Contact", href: "#contact" },
+];
+
+const SECTION_IDS = ["home", ...navLinks.map((link) => link.href.slice(1))];
 
 const Navbar = () => {
-  const [activeLink, setActiveLink] = useState('Home');
+  const [activeSection, setActiveSection] = useState("home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { isDarkMode, toggleTheme } = useTheme();
 
-  const navLinks = [
-    { label: 'Work', href: '#projects' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' }
-  ];
+  // Highlight the section currently under the navbar. At the very bottom of
+  // the page, the last section wins even if it's too short to reach the top.
+  useEffect(() => {
+    let frame = 0;
 
-  const handleLinkClick = (label) => {
-    setActiveLink(label);
-    setIsMobileMenuOpen(false); // Close menu on link click
-  };
+    const update = () => {
+      frame = 0;
+      const scrollY = window.scrollY;
+      setIsScrolled(scrollY > 10);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
+      const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+      if (!sections.length) return;
 
-  const handleResumeDownload = () => {
-    const link = document.createElement('a');
-    link.href = '/resume.pdf';
-    link.download = 'Meetrajsinh Parmar.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+      const atBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        setActiveSection(sections[sections.length - 1].id);
+        return;
+      }
+
+      // A line a little below the fixed navbar.
+      const probe = 120;
+      let current = sections[0].id;
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= probe) current = section.id;
+      });
+      setActiveSection(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Mobile menu: close on Escape and lock background scroll while open.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+  const isActive = (link) => activeSection === link.href.slice(1);
+  const themeLabel = isDarkMode ? "Switch to light mode" : "Switch to dark mode";
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${isScrolled ? "scrolled" : ""}`} aria-label="Main">
       <div className="nav-container">
         <div className="logo">
-          <a href="#home" onClick={() => setActiveLink('Home')}>
+          <a href="#home" onClick={closeMobileMenu}>
             <span>Meetraj</span>
           </a>
         </div>
-        
+
         {/* Desktop Navigation - Center */}
         <div className="nav-links-center desktop-nav">
           {navLinks.map((link) => (
-            <a 
+            <a
               key={link.label}
               href={link.href}
-              className={`navbar-links ${activeLink === link.label ? 'active' : ''}`}
-              onClick={() => setActiveLink(link.label)}
+              className={`navbar-links ${isActive(link) ? "active" : ""}`}
+              aria-current={isActive(link) ? "page" : undefined}
             >
               {link.label}
             </a>
@@ -59,34 +106,37 @@ const Navbar = () => {
 
         {/* Right Side Controls */}
         <div className="nav-right desktop-nav">
-          <button 
-            className="theme-toggle-btn" 
+          <button
+            type="button"
+            className="theme-toggle-btn"
             onClick={toggleTheme}
-            aria-label="Toggle theme"
+            aria-label={themeLabel}
+            title={themeLabel}
           >
             {isDarkMode ? <MdLightMode /> : <MdDarkMode />}
           </button>
-          <button 
-            className="resume-btn" 
-            onClick={handleResumeDownload}
-          >
+          <a className="nav-resume-btn" href={RESUME_URL} download={RESUME_FILENAME}>
             Resume
-          </button>
+          </a>
         </div>
 
         {/* Mobile Controls */}
         <div className="mobile-controls">
-          <button 
-            className="theme-toggle-btn mobile-theme-btn" 
+          <button
+            type="button"
+            className="theme-toggle-btn mobile-theme-btn"
             onClick={toggleTheme}
-            aria-label="Toggle theme"
+            aria-label={themeLabel}
           >
             {isDarkMode ? <MdLightMode /> : <MdDarkMode />}
           </button>
-          <button 
-            className="mobile-menu-toggle" 
-            onClick={toggleMobileMenu}
-            aria-label="Toggle mobile menu"
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav"
           >
             {isMobileMenuOpen ? <MdClose /> : <MdMenu />}
           </button>
@@ -94,28 +144,36 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Navigation Overlay */}
-      <div className={`mobile-nav-overlay ${isMobileMenuOpen ? 'open' : ''}`}>
+      {isMobileMenuOpen && (
+        <div className="mobile-nav-backdrop" onClick={closeMobileMenu} aria-hidden="true" />
+      )}
+      <div
+        id="mobile-nav"
+        className={`mobile-nav-overlay ${isMobileMenuOpen ? "open" : ""}`}
+        aria-hidden={!isMobileMenuOpen}
+        inert={isMobileMenuOpen ? undefined : ""}
+      >
         <div className="mobile-nav-content">
           <div className="mobile-nav-links">
             {navLinks.map((link) => (
-              <a 
+              <a
                 key={link.label}
                 href={link.href}
-                className={`mobile-navbar-link ${activeLink === link.label ? 'active' : ''}`}
-                onClick={() => handleLinkClick(link.label)}
+                className={`mobile-navbar-link ${isActive(link) ? "active" : ""}`}
+                aria-current={isActive(link) ? "page" : undefined}
+                onClick={closeMobileMenu}
               >
                 {link.label}
               </a>
             ))}
-            <button 
-              className="mobile-resume-btn" 
-              onClick={() => {
-                handleResumeDownload();
-                setIsMobileMenuOpen(false);
-              }}
+            <a
+              className="mobile-resume-btn"
+              href={RESUME_URL}
+              download={RESUME_FILENAME}
+              onClick={closeMobileMenu}
             >
               Resume
-            </button>
+            </a>
           </div>
         </div>
       </div>

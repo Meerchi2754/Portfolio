@@ -1,41 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
 
 .projects-section {
   padding: 80px 20px;
   font-family: 'Poppins', sans-serif;
 }
 
-.section-title {
-  text-align: center;
-  font-size: 3rem;
-  margin-bottom: 60px;
-  color: #2d3748;
-  position: relative;
-  font-weight: 700;
-}
 
-.dark-mode .section-title {
-  color: #e2e8f0;
-}
 
-.section-title span {
-  background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
 
-.section-title::after {
-  content: '';
-  position: absolute;
-  bottom: -15px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 80px;
-  height: 4px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
-  border-radius: 2px;
-}
 
 .projects-grid {
   max-width: 1200px;
@@ -60,65 +31,17 @@
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 
-.project-container:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-}
 
-.dark-mode .project-container:hover {
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-}
 
 .project-container.reverse {
   flex-direction: row-reverse;
 }
 
-.project-image-wrapper {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  min-height: 400px;
-  max-height: 500px;
-}
 
-.project-image-overlay {
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  width: 100%;
-}
 
-.project-image-overlay::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(102, 126, 234, 0.1));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1;
-}
 
-.project-container:hover .project-image-overlay::before {
-  opacity: 1;
-}
 
-.project-image {
-  width: 100%;
-  height: 100%;
-  padding-left: 15px;
-  padding-right: 15px;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 25px;
-  transition: transform 0.5s ease;
-}
 
-.project-image-wrapper:hover .project-image {
-  transform: scale(1.05);
-}
 
 .project-details {
   flex: 1;
@@ -128,14 +51,14 @@
   justify-content: center;
 }
 
-.project-details h2 {
+.project-details h3 {
   font-size: 2rem;
   margin-bottom: 20px;
   color: #2d3748;
   font-weight: 700;
 }
 
-.dark-mode .project-details h2 {
+.dark-mode .project-details h3 {
   color: #e2e8f0;
 }
 
@@ -198,13 +121,16 @@
   line-height: 1.6;
 }
 
+/* Pixel-square bullet */
 .project-features li::before {
-  content: '✓';
+  content: '';
   position: absolute;
-  left: 0;
-  color: #667eea;
-  font-weight: bold;
-  font-size: 1.2rem;
+  left: 4px;
+  top: 16px;
+  width: 8px;
+  height: 8px;
+  background: #667eea;
+  box-shadow: 2px 2px 0 #764ba2;
 }
 
 .tech-section {
@@ -240,10 +166,6 @@
   box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
 }
 
-.tech-icon:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
-}
 
 .project-links {
   display: flex;
@@ -293,20 +215,12 @@
 }
 
 @media (max-width: 968px) {
-  .section-title {
-    font-size: 2.5rem;
-  }
 
   .project-container, 
   .project-container.reverse {
     flex-direction: column;
   }
 
-  .project-image-wrapper {
-    min-height: 300px;
-    max-height: 400px;
-    width: 100%;
-  }
 
   .project-details {
     padding: 40px 30px;
@@ -318,20 +232,138 @@
     padding: 60px 15px;
   }
 
-  .section-title {
-    font-size: 2rem;
-  }
 
   .project-details {
     padding: 30px 20px;
   }
 
-  .project-details h2 {
+  .project-details h3 {
     font-size: 1.5rem;
   }
 
+}
+/* Title card shown when a project has no screenshot yet */
+
+/* ---- Project preview: screenshot in a small browser window ---- */
+.project-image-wrapper {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 40px;
+  min-width: 0;
+}
+
+.browser-frame {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+.dark-mode .browser-frame {
+  background: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  background: #edf2f7;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dark-mode .browser-bar {
+  background: #1e293b;
+  border-bottom-color: #334155;
+}
+
+.browser-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+  flex-shrink: 0;
+}
+
+.browser-dot:nth-child(2) {
+  background: #febc2e;
+}
+
+.browser-dot:nth-child(3) {
+  background: #28c840;
+}
+
+.browser-url {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #718096;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dark-mode .browser-url {
+  background: #0f172a;
+  color: #94a3b8;
+}
+
+.browser-view {
+  aspect-ratio: 16 / 10;
+}
+
+.project-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Shown when a project has no screenshot yet */
+.project-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  font-family: 'VT323', monospace;
+  font-size: 3rem;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 968px) {
   .project-image-wrapper {
-    min-height: 250px;
-    max-height: 350px;
+    width: 100%;
+    padding: 30px 30px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-image-wrapper {
+    padding: 20px 20px 0;
+  }
+
+  .project-image-placeholder {
+    font-size: 2.2rem;
   }
 }

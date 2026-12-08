@@ -4,6 +4,7 @@ import About from "./Component/About/About";
 import Projects from "./Component/project";
 import Skills from "./Component/skill";
 import Contact from "./Component/Contact";
+import ContactFab from "./Component/ContactFab";
 import "./App.css";
 
 export default function App() {
@@ -32,6 +33,8 @@ export default function App() {
           <Contact />
         </section>
       </main>
+
+      <ContactFab />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import SectionTitle from "./SectionTitle";
 import "../Component/project.css";
 
 // Separate component for technology tags
@@ -38,7 +39,15 @@ const ProjectLinks = ({ liveLink, githubLink }) => (
   </div>
 );
 
-// Main ProjectCard component
+const hostOf = (url) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+// Main ProjectCard component. imageSrc is optional; without it a title card is shown.
 const ProjectCard = ({ 
   title, 
   description, 
@@ -55,17 +64,33 @@ const ProjectCard = ({
   return (
     <div className={`project-container ${reverse ? 'reverse' : ''}`}>
       <div className={`project-image-wrapper ${reverse ? 'order-2' : ''}`}>
-        <div className="project-image-overlay">
-          <img 
-            src={imageSrc} 
-            alt={imageAlt} 
-            className="project-image" 
-            loading="lazy" 
-          />
+        <div className="browser-frame">
+          <div className="browser-bar" aria-hidden="true">
+            <span className="browser-dot" />
+            <span className="browser-dot" />
+            <span className="browser-dot" />
+            {liveLink && <span className="browser-url">{hostOf(liveLink)}</span>}
+          </div>
+          <div className="browser-view">
+            {imageSrc ? (
+              <img
+                src={imageSrc}
+                alt={imageAlt}
+                className="project-image"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              // No screenshot yet: show the project name instead of someone else's image.
+              <div className="project-image-placeholder" aria-hidden="true">
+                <span>{title.split(":")[0]}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div className={`project-details ${reverse ? 'order-1' : ''}`}>
-        <h2>{title}</h2>
+        <h3>{title}</h3>
         <p className="project-description">{description}</p>
         
         {problem && (
@@ -109,8 +134,8 @@ ProjectCard.propTypes = {
   role: PropTypes.string,
   features: PropTypes.arrayOf(PropTypes.string),
   technologies: PropTypes.arrayOf(PropTypes.string).isRequired,
-  imageSrc: PropTypes.string.isRequired,
-  imageAlt: PropTypes.string.isRequired,
+  imageSrc: PropTypes.string,
+  imageAlt: PropTypes.string,
   reverse: PropTypes.bool,
   githubLink: PropTypes.string,
   liveLink: PropTypes.string
@@ -130,8 +155,8 @@ const Projects = () => {
         "User authentication and role-based access"
       ],
       technologies: ["Next.js", "TypeScript", "Supabase", "React", "Prisma ORM", "Razorpay"],
-      imageSrc: "/HMS.png",
-      imageAlt: "ZeeCare Project",
+      imageSrc: "/projects/zeecare.jpg",
+      imageAlt: "ZeeCare appointment booking app screenshot",
       reverse: false,
       githubLink: "https://github.com/Meerchi2754/ZeeCare",
       liveLink: "https://hospital-management-system-zk.netlify.app/"
@@ -149,11 +174,9 @@ const Projects = () => {
         "Structured impact scoring for credibility assessment"
       ],
       technologies: ["Next.js", "React", "TypeScript", "Supabase", "GitHub API", "Octokit"],
-      imageSrc: "/project1.png",
-      imageAlt: "Bughive Project",
       reverse: true,
       githubLink: "https://github.com/Meerchi2754/Bughive",
-      liveLink: "https://bughive.vercel.app"
+      liveLink: "https://bughive.meetrajparmar.in/"
     },
     {
       title: "Urban Rozgar: Service Booking Platform",
@@ -169,36 +192,17 @@ const Projects = () => {
         "Real-time notifications and provider withdrawal handling"
       ],
       technologies: ["React", "Express", "TypeScript", "Supabase", "Prisma ORM", "Razorpay"],
-      imageSrc: "/agrocraft.png",
-      imageAlt: "Urban Rozgar Project",
       reverse: false,
       githubLink: "https://github.com/Meerchi2754/UrbanRozgar",
-      liveLink: "https://urbanrozgar.vercel.app"
-    },
-    {
-      title: "Climax: Clothing Website",
-      description: "A responsive clothing e-commerce website with interactive features and modern design.",
-      problem: "Created a modern, user-friendly interface for browsing and purchasing clothing items",
-      role: "Frontend Developer - Designed and implemented the complete UI/UX",
-      features: [
-        "Responsive design for all devices",
-        "Interactive product galleries",
-        "Smooth animations and transitions"
-      ],
-      technologies: ["HTML", "CSS", "JavaScript"],
-      imageSrc: "/project1.png",
-      imageAlt: "Climax Project",
-      reverse: true,
-      githubLink: "https://github.com/Meerchi2754/Climax",
-      liveLink: "https://meerchi2754.github.io/Climax/"
+      liveLink: "https://urban-rozgaar.meetrajparmar.in/"
     }
   ];
 
   return (
     <div className="projects-section">
-      <h1 className="section-title">MY <span>PROJECTS</span></h1>
+      <SectionTitle index="01" label="Work" lead="My" highlight="Projects" />
       <div className="projects-grid">
-        {projectsData.map((project, index) => (
+        {projectsData.map((project) => (
           <ProjectCard 
             key={project.title} 
             {...project} 

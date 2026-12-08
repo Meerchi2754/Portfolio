@@ -1,30 +1,21 @@
 import React from "react";
 import profilePic from "../assests/Demo.jpg";
+import { RESUME_URL, RESUME_FILENAME } from "../../siteConfig";
+import SectionTitle from "../SectionTitle";
 import "./about.css";
 
 const About = () => {
-  const handleResumeDownload = () => {
-    const link = document.createElement('a');
-    link.href = '/resume.pdf';
-    link.download = 'MeetrajsinhParmar.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
     <div className="about-section">
-      <h1 className="about-title">
-        ABOUT <span>ME</span>
-      </h1>
+      <SectionTitle index="03" label="About" lead="About" highlight="Me" />
       <div className="about-content">
         <div className="about-image">
           <div className="image-container">
-            <img src={profilePic} alt="Meetraj Parmar" />
+            <img src={profilePic} alt="Meetraj Parmar" loading="lazy" decoding="async" />
           </div>
         </div>
         <div className="about-text">
-          <h2 className="about-heading">My Story</h2>
+          <h3 className="about-heading">My Story</h3>
           <p>
             I'm a passionate Full Stack Developer from Surat, Gujarat, India, specializing in building modern web applications. 
             What drives me is the challenge of turning complex problems into elegant, user-friendly solutions that make a real impact.
@@ -39,7 +30,7 @@ const About = () => {
 
           <div className="stats-container">
             <div className="stat-item">
-              <span className="stat-number">4+</span>
+              <span className="stat-number">3</span>
               <span className="stat-label">Projects Shipped</span>
             </div>
             <div className="stat-item">
@@ -47,14 +38,14 @@ const About = () => {
               <span className="stat-label">Years Experience</span>
             </div>
             <div className="stat-item">
-              <span className="stat-number">10+</span>
+              <span className="stat-number">15+</span>
               <span className="stat-label">Technologies</span>
             </div>
           </div>
 
-          <button onClick={handleResumeDownload} className="resume-btn">
+          <a href={RESUME_URL} download={RESUME_FILENAME} className="about-resume-btn">
             Download Resume
-          </button>
+          </a>
         </div>
       </div>
     </div>
